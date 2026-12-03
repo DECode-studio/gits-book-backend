@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model RevokedToken {
+  id        String   @id @default(uuid())
+  jti       String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@map("revoked_tokens")
+}
+
+model Author {
+  id          String    @id @default(uuid())
+  name        String
+  bio         String?
+  nationality String?
+  birthDate   DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  books       Book[]
+
+  @@index([deletedAt])
+  @@index([name])
+  @@map("authors")
+}
+
+model Publisher {
+  id        String    @id @default(uuid())
+  name      String
+  address   String?
+  website   String?
+  email     String?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  books     Book[]
+
+  @@index([deletedAt])
+  @@index([name])
+  @@map("publishers")
+}
+
+model Book {
+  id            String    @id @default(uuid())
+  title         String
+  isbn          String
+  publishedYear Int
+  description   String?
+  pages         Int?
+  coverUrl      String?
+  authorId      String
+  publisherId   String
+  author        Author    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  publisher     Publisher @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([deletedAt])
+  @@index([authorId])
+  @@index([publisherId])
+  @@index([isbn])
+  @@index([title])
+  @@map("books")
+}
